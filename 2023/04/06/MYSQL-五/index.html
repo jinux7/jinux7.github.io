@@ -20,7 +20,7 @@
 <meta property="og:site_name" content="jinux">
 <meta property="og:description" content="mysql学习笔记整理-运行模式">
 <meta property="og:locale" content="zh-Hans">
-<meta property="og:updated_time" content="2024-01-11T07:00:59.133Z">
+<meta property="og:updated_time" content="2026-10-29T08:31:08.538Z">
 <meta name="twitter:card" content="summary">
 <meta name="twitter:title" content="MYSQL(五)">
 <meta name="twitter:description" content="mysql学习笔记整理-运行模式">
@@ -185,7 +185,7 @@
 <h2 id="运行模式"><a href="#运行模式" class="headerlink" title="运行模式"></a>运行模式</h2><blockquote>
 <p>MYSQL 运行时可以使用不同的模式，这是很多语言中都有的特性比如 JS/PHP 等。在 MYSQL5.7 前 SQL 运行在宽松模式，会以开放不严谨的方式运行。<br>在 5.7 后默认运行模式较为严格，这会造成在升级数据库时，数据库的操作出现问题。所以有必要理解 MYSQL 的运行模式机制。</p>
 </blockquote>
-<h3 id="模式说明"><a href="#模式说明" class="headerlink" title="模式说明"></a>模式说明</h3><p>查看当前运行模式<br><figure class="highlight plain"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><span class="line">SELECT @@sql_mode</span><br></pre></td></tr></table></figure></p>
+<h3 id="模式说明"><a href="#模式说明" class="headerlink" title="模式说明"></a>模式说明</h3><p>查看当前运行模式<br><figure class="highlight plain"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><span class="line">SELECT @@sql_mode;</span><br></pre></td></tr></table></figure></p>
 <h4 id="模式选项"><a href="#模式选项" class="headerlink" title="模式选项"></a>模式选项</h4><p>不同运行模式即对不同模式选项的配置，下面是常用的模式选项</p>
 <table>
 <thead>
@@ -254,7 +254,7 @@
 <li>使用 ONLY_FULL_GROUP_BY 模式后将报错</li>
 </ul>
 <figure class="highlight plain"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><span class="line">SELECT class_id,count(*) AS c FROM stu u GROUP BY sex</span><br></pre></td></tr></table></figure>
-<p>去除 ONLY_FULL_GROUP_BY 模式后可以读到 class_id ，但针对这个 SQL 来讲 class_id 结果是不确定的也是无意义的<br><figure class="highlight plain"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br></pre></td><td class="code"><pre><span class="line">SELECT @@sql_mode</span><br><span class="line"></span><br><span class="line">SELECT class_id,count(*) AS c FROM stu u GROUP BY sex</span><br></pre></td></tr></table></figure></p>
+<p>去除 ONLY_FULL_GROUP_BY 模式后可以读到 class_id ，但针对这个 SQL 来讲 class_id 结果是不确定的也是无意义的<br><figure class="highlight plain"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br></pre></td><td class="code"><pre><span class="line">SELECT @@sql_mode;</span><br><span class="line"></span><br><span class="line">SELECT class_id,count(*) AS c FROM stu u GROUP BY sex</span><br></pre></td></tr></table></figure></p>
 <h4 id="any-value"><a href="#any-value" class="headerlink" title="any_value"></a>any_value</h4><p>有些情况下确实要取到非 GROUP BY 中的字段，使用 any_value 函数可以从组中读取第一个值，解决使用 ONLY_FULL_GROUP_BY 报错的问题<br>any_value 会读取使用 group by 分组后的每组中第一个数据<br><figure class="highlight plain"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br></pre></td><td class="code"><pre><span class="line">SET sql_mode = &apos;ONLY_FULL_GROUP_BY,TRADITIONAL&apos;</span><br><span class="line"></span><br><span class="line">SELECT any_value(class_id),count(*) AS c FROM stu u GROUP BY sex;</span><br></pre></td></tr></table></figure></p>
 <h4 id="聚合函数"><a href="#聚合函数" class="headerlink" title="聚合函数"></a>聚合函数</h4><p>在 SELECT 中使用 max/min/avg/count 等聚合函数时不受 ONLY_FULL_GROUP_BY 模式影响<br><figure class="highlight plain"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br></pre></td><td class="code"><pre><span class="line">SET sql_mode = &apos;ONLY_FULL_GROUP_BY,TRADITIONAL&apos;</span><br><span class="line"></span><br><span class="line">SELECT max(class_id),count(*) AS c FROM stu u GROUP BY sex</span><br></pre></td></tr></table></figure></p>
 <h4 id="primary-unique"><a href="#primary-unique" class="headerlink" title="primary/unique"></a>primary/unique</h4><p>GROUP BY 使用主键或 unique not null 字段时，不受 ONLY_FULL_GROUP_BY 的约束。下面是获取每班的人数的示例<br><figure class="highlight plain"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br></pre></td><td class="code"><pre><span class="line">SELECT c.id,c.cname,count(*) FROM stu u</span><br><span class="line">INNER JOIN class c</span><br><span class="line">ON c.id = u.class_id</span><br><span class="line">GROUP BY c.id;</span><br></pre></td></tr></table></figure></p>
